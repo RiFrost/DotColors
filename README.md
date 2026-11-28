@@ -43,7 +43,7 @@ Open the options window by clicking the DotColors button at the edge of the mini
 
 The options window has four pages:
 
-- **General:** where numbers appear, icons, physical damage, hiding Blizzard's numbers, minimap button
+- **General:** where numbers appear, icons, physical damage, hiding Blizzard's numbers, group mode, minimap button
 - **Display:** font size, display time, rise height, spacing between spells, gap between stacked numbers
 - **Colors:** click a color to change it, Shift-click for a sample number, right-click to reset it
 - **Position:** move the fixed anchor used when no nameplate is visible
@@ -75,11 +75,19 @@ What addons can still see:
 
 DotColors combines the two. Every DoT ticks at a fixed rhythm after it is cast: Bane of Agony every 2 seconds, Corruption and Immolate every 3 seconds. When a Shadow or Fire hit arrives exactly when a DoT is due to tick, DotColors gives it that DoT's color. Immolate is easy anyway, because it's the only Fire DoT. Your pet's attacks are matched to its casts the same way.
 
+### In groups and instances
+
+The game reports every hit on an enemy, no matter who dealt it. In a group, DotColors would show everybody's damage. So in groups and instances (option "In groups: only my own damage", on by default) it switches to a group mode:
+
+- DotColors shows only hits it matched to your own spells: your DoT ticks, Drain Life / Drain Soul, Wrack and your pet's spells.
+- Blizzard's own numbers stay on for your direct hits like Shadow Bolt, because the game shows only your own damage there. Only Blizzard's DoT tick and pet spell numbers stay hidden.
+- Ticks must arrive closer to their expected time (0.15 s instead of 0.35 s), so other players' hits rarely take a DoT's color.
+
 ## Known limitations
 
 - **Simultaneous ticks:** when two Shadow DoTs tick at exactly the same moment, both numbers appear, but their colors can be swapped.
 - **Wrack:** while you channel Wrack, Corruption, Bane of Agony and Siphon Life tick twice as fast and Wrack itself hits every second. With this many Shadow hits close together, colors are swapped more often.
-- **Another Warlock on the same target:** the game doesn't say who dealt the damage, so their ticks can be colored as yours.
+- **Another Warlock on the same target:** the game doesn't say who dealt the damage, so their ticks can be colored as yours. In groups this becomes rare (see below), but a tick that lands within 0.15 s of yours can still take your color.
 - **Dungeons:** the game restricts more data inside instances. Detection may be less reliable there.
 - **Damage amounts can't be summed or compared**, because they are secret values. Only how they are shown can change.
 

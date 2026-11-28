@@ -42,6 +42,7 @@ ns.DEFAULTS = {
   showIcons = true,
   showOnNameplates = true,
   hideBlizzardNumbers = true,
+  ownDamageInGroups = true,  -- in groups and instances, show only damage recognized as the player's own
   onlyDots = false,
   showPhysical = true,
   debug = false,
@@ -102,6 +103,18 @@ end
 function ns.resetSettings()
   DotColorsDB = { savedCVars = ns.db.savedCVars }
   ns.loadSettings()
+end
+
+--- True while the group mode is active: the player is in a group or an
+--- instance and only wants to see their own damage. UNIT_COMBAT reports
+--- every hit on an enemy, from anyone, so in a group it would show
+--- everybody's damage.
+function ns.isGroupMode()
+  if not (ns.db and ns.db.ownDamageInGroups) then return false end
+  if IsInGroup and IsInGroup() then return true end
+  local inInstance, instanceType = false, nil
+  if IsInInstance then inInstance, instanceType = IsInInstance() end
+  return inInstance and (instanceType == "party" or instanceType == "raid") or false
 end
 
 --- True if the value is a secret the addon is not allowed to read.

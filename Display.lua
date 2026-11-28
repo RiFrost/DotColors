@@ -215,22 +215,47 @@ local function getCVar(name)
   if GetCVar then return ns.safeCall(GetCVar, name) end
 end
 
+-- In the group mode only these stay hidden: DotColors shows DoT ticks and
+-- pet spells itself. Blizzard's direct damage numbers stay on, because the
+-- game shows only the player's own damage there.
+local HIDDEN_IN_GROUP_MODE = {
+  floatingCombatTextCombatLogPeriodicSpells_v2 = true,
+  floatingCombatTextPetSpellDamage_v2 = true,
+  floatingCombatTextCombatLogPeriodicSpells = true,
+  floatingCombatTextPetSpellDamage = true,
+}
+
+local applyAfterCombat = false  -- the settings can't change in combat; catch up afterwards
+
 local function setCVar(name, value)
   if C_CVar and C_CVar.SetCVar then return pcall(C_CVar.SetCVar, name, value) end
   if SetCVar then return pcall(SetCVar, name, value) end
 end
 
---- Turns the game's damage numbers off or back on, following the setting.
---- The values before the change are remembered so they can be restored.
+--- True if DotColors should hide this Blizzard setting right now.
+local function shouldHide(name)
+  if not ns.db.hideBlizzardNumbers then return false end
+  return not ns.isGroupMode() or HIDDEN_IN_GROUP_MODE[name] == true
+end
+
+--- Turns the game's damage numbers off or back on, following the settings
+--- and the group mode. The values before the change are remembered so they
+--- can be restored. In combat the change waits until combat ends.
 --- With report = true, every setting found is listed in chat.
 function ns.applyBlizzardNumbers(report)
+  if InCombatLockdown and InCombatLockdown() and not report then
+    applyAfterCombat = true
+    return
+  end
+  applyAfterCombat = false
+
   local found = 0
   local saved = ns.db.savedCVars
   for _, name in ipairs(BLIZZARD_NUMBER_CVARS) do
     local before = getCVar(name)
     if before ~= nil then
       found = found + 1
-      if ns.db.hideBlizzardNumbers then
+      if shouldHide(name) then
         if saved[name] == nil and before ~= "0" then saved[name] = before end
         setCVar(name, "0")
       elseif saved[name] ~= nil then
@@ -245,4 +270,9 @@ function ns.applyBlizzardNumbers(report)
   if report and found == 0 then
     print("  " .. L["None of the known settings found. Turn the numbers off in the game options."])
   end
+end
+
+--- Applies a change that had to wait for the end of combat.
+function ns.applyBlizzardNumbersAfterCombat()
+  if applyAfterCombat then ns.applyBlizzardNumbers() end
 end

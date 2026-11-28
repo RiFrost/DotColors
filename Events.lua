@@ -18,6 +18,20 @@ function handlers.ADDON_LOADED(name)
   events:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED")
   events:RegisterEvent("UNIT_SPELLCAST_CHANNEL_START")
   events:RegisterEvent("UNIT_SPELLCAST_CHANNEL_STOP")
+  events:RegisterEvent("GROUP_ROSTER_UPDATE")
+  events:RegisterEvent("PLAYER_ENTERING_WORLD")
+  events:RegisterEvent("PLAYER_REGEN_ENABLED")
+end
+
+-- Joining or leaving a group or an instance can switch the group mode,
+-- which changes which Blizzard numbers stay hidden.
+function handlers.GROUP_ROSTER_UPDATE()
+  ns.applyBlizzardNumbers()
+end
+handlers.PLAYER_ENTERING_WORLD = handlers.GROUP_ROSTER_UPDATE
+
+function handlers.PLAYER_REGEN_ENABLED()
+  ns.applyBlizzardNumbersAfterCombat()
 end
 
 function handlers.PLAYER_LOGIN()
@@ -70,6 +84,8 @@ function handlers.UNIT_COMBAT(unit, action, flag, amount, school)
 
   if kind == "physical" and not ns.db.showPhysical then return end
   if ns.db.onlyDots and not ns.DOTS[kind] then return end
+  -- In a group, anything not matched to the player's own casts may be someone else's.
+  if ns.isGroupMode() and not ns.KIND_BY_KEY[kind].own then return end
 
   ns.showNumber(kind, amount, isCrit, icon, ns.nameplateFor(unit))
 end
