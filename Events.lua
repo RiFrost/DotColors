@@ -82,8 +82,7 @@ function handlers.UNIT_COMBAT(unit, action, flag, amount, school)
   ns.debug(string.format(L["%s | school %s | %s"], unit, tostring(school), ns.KIND_BY_KEY[kind].label)
     .. (offBy and string.format(L[" (off by %.2fs)"], offBy) or ""))
 
-  if kind == "physical" and not ns.db.showPhysical then return end
-  if ns.db.onlyDots and not ns.DOTS[kind] then return end
+  if not ns.db.shown[kind] then return end
   -- In a group, anything not matched to the player's own casts may be someone else's.
   if ns.isGroupMode() and not ns.KIND_BY_KEY[kind].own then return end
 

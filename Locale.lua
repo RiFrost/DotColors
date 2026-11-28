@@ -38,7 +38,6 @@ L["Drag the anchor, then type /dc move again."] = "Anker mit der Maus verschiebe
 L["Anchor locked."] = "Anker gesperrt."
 L["Spell icons: %s"] = "Zauber-Icons: %s"
 L["Show physical damage: %s"] = "Physischen Schaden zeigen: %s"
-L["Only recognized DoTs: %s"] = "Nur erkannte DoTs: %s"
 L["Font size: %d"] = "Schriftgröße: %d"
 L["Example: /dc size 20 (8-48)"] = "Beispiel: /dc size 20 (8-48)"
 L["Example: /dc color agony 00ff66"] = "Beispiel: /dc color agony 00ff66"
@@ -60,7 +59,6 @@ L["/dc plates - numbers above nameplates"] = "/dc plates - Zahlen über der Name
 L["/dc move - unlock the fixed anchor"] = "/dc move - festen Anker verschieben"
 L["/dc icons - spell icons"] = "/dc icons - Zauber-Icons"
 L["/dc physical - show physical damage"] = "/dc physical - physischen Schaden zeigen"
-L["/dc only - only recognized DoTs"] = "/dc only - nur erkannte DoTs"
 L["/dc blizz - hide Blizzard numbers (/dc blizz status: details)"] =
   "/dc blizz - Blizzard-Zahlen ausblenden (/dc blizz status: Details)"
 L["/dc debug - write each hit to chat"] = "/dc debug - jeden Treffer im Chat mitschreiben"
@@ -70,7 +68,7 @@ L["/dc reset - reset all settings"] = "/dc reset - alles zurücksetzen"
 L["Colored damage numbers per DoT."] = "Farbige Schadenszahlen pro DoT."
 L["General"] = "Allgemein"
 L["Display"] = "Darstellung"
-L["Colors"] = "Farben"
+L["Spells"] = "Zauber"
 L["Position"] = "Position"
 L["Preview"] = "Vorschau"
 L["Defaults"] = "Standard"
@@ -86,10 +84,6 @@ L["Numbers appear above the enemy that was hit. Off: every number appears at the
   "Zahlen erscheinen über dem getroffenen Gegner. Aus: alle Zahlen am festen Anker (Seite Position)."
 L["Spell icons"] = "Zauber-Icons"
 L["A small spell icon next to each number."] = "Kleines Icon des Zaubers neben der Zahl."
-L["Show physical damage"] = "Physischen Schaden zeigen"
-L["For example your demon's melee attacks."] = "Zum Beispiel den Nahkampf deines Dämons."
-L["Only recognized DoTs"] = "Nur erkannte DoTs zeigen"
-L["Hide everything that could not be matched to a DoT."] = "Alles ausblenden, was keinem DoT zugeordnet werden konnte."
 L["Blizzard"] = "Blizzard"
 L["Hide Blizzard damage numbers"] = "Blizzard-Schadenszahlen ausblenden"
 L["Turns off the game's own numbers above enemies so nothing shows twice. Can only be changed out of combat."] =
@@ -113,9 +107,10 @@ L["Each spell has its own column. Numbers overlapping side by side: raise the sp
 L["Critical hits are shown larger automatically. Use \"Preview\" below to see the effect."] =
   "Krits werden automatisch größer dargestellt. Mit \"Vorschau\" unten siehst du die Wirkung sofort."
 
-L["Color per spell"] = "Farbe pro Zauber"
-L["Left-click: pick a color   Shift-click: sample   Right-click: default"] =
-  "Linksklick: Farbe wählen   Shift-Klick: Beispielzahl   Rechtsklick: Standard"
+L["Show and color per spell"] = "Anzeige und Farbe pro Zauber"
+L["Show this spell's numbers."] = "Zahlen dieses Zaubers anzeigen."
+L["Checkbox: show or hide   Left-click: pick a color   Shift-click: sample   Right-click: default"] =
+  "Häkchen: anzeigen oder ausblenden   Linksklick: Farbe wählen   Shift-Klick: Beispielzahl   Rechtsklick: Standard"
 L["Left-click: pick a color"] = "Linksklick: Farbe wählen"
 L["Shift-click: show a sample number"] = "Shift-Klick: Beispielzahl anzeigen"
 L["Right-click: default color"] = "Rechtsklick: Standardfarbe"

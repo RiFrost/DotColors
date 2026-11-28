@@ -2,6 +2,16 @@
 
 All notable changes to DotColors are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+
+- Each spell can be shown or hidden on its own: a checkbox per spell on the Spells page (formerly Colors). For example, hide physical damage but keep "Other Shadow" for Shadow Bolt.
+
+### Removed
+
+- The options "Only recognized DoTs" and "Show physical damage" and the command `/dc only`. Your saved choice carries over to the new checkboxes. `/dc physical` still works.
+
 ## 1.2.0 (2026-11-28)
 
 ### Added
