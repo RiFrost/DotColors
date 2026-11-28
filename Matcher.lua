@@ -11,6 +11,8 @@
 local _, ns = ...
 
 local TICK_TOLERANCE = 0.35     -- a hit may be this many seconds off the expected tick
+local GROUP_TICK_TOLERANCE = 0.15  -- stricter in groups, so others' hits rarely take a tick's place
+                                   -- (measured ticks were never more than 0.08 s off)
 local DIRECT_HIT_WINDOW = 0.25  -- a hit this soon after the cast is the spell's direct damage
 local PET_HIT_WINDOW = 0.3      -- a pet spell hits within this time of the pet's cast
 local DIRECT_ICON_WINDOW = 3    -- unmatched hits borrow the icon of a cast this recent
@@ -116,10 +118,11 @@ function ns.onChannelStop()
 end
 
 --- How far (in seconds) a hit is from one of the DoT's expected ticks,
---- or nil if it doesn't fit at all.
-local function tickError(dot, interval, now)
+--- or nil if it doesn't fit at all. With withDirectHit, the hit right
+--- after the cast (Immolate's initial damage) counts as well.
+local function tickError(dot, interval, now, withDirectHit)
   local sinceTick = now - dot.lastTick
-  if dot.awaitingDirectHit and sinceTick < DIRECT_HIT_WINDOW then
+  if withDirectHit and dot.awaitingDirectHit and sinceTick < DIRECT_HIT_WINDOW then
     return sinceTick
   end
   if sinceTick < 0.5 then return nil end
@@ -142,6 +145,10 @@ end
 --- Matches a hit to the DoT whose expected tick is closest.
 local function matchDotTick(key, state, school, now)
   local wracking = isWracking(key)
+  local groupMode = ns.isGroupMode()
+  local tolerance = groupMode and GROUP_TICK_TOLERANCE or TICK_TOLERANCE
+  -- In the group mode Blizzard shows direct hits, so DotColors leaves them out.
+  local withDirectHit = not groupMode
   local bestKind, bestError
   for kind, dot in pairs(state.dots) do
     local info = ns.DOTS[kind]
@@ -149,8 +156,8 @@ local function matchDotTick(key, state, school, now)
       state.dots[kind] = nil
     elseif info.school == school then
       local interval = (wracking and info.fasterDuringWrack) and info.interval / WRACK_SPEEDUP or info.interval
-      local err = tickError(dot, interval, now)
-      if err and err < TICK_TOLERANCE and (not bestError or err < bestError) then
+      local err = tickError(dot, interval, now, withDirectHit)
+      if err and err < tolerance and (not bestError or err < bestError) then
         bestKind, bestError = kind, err
       end
     end

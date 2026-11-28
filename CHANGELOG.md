@@ -2,6 +2,13 @@
 
 All notable changes to DotColors are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+
+- Group mode: in groups and instances DotColors shows only damage it can match to your own spells, and Blizzard keeps showing your direct hits. Other players' damage no longer appears. On by default ("In groups: only my own damage" on the General page).
+- Stricter tick matching in groups, so other players' hits rarely take your DoT's color
+
 ## 1.1.0 (2026-11-28)
 
 ### Added

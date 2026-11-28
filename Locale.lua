@@ -94,6 +94,9 @@ L["Blizzard"] = "Blizzard"
 L["Hide Blizzard damage numbers"] = "Blizzard-Schadenszahlen ausblenden"
 L["Turns off the game's own numbers above enemies so nothing shows twice. Can only be changed out of combat."] =
   "Schaltet die normalen Zahlen über Gegnern ab, damit nichts doppelt erscheint. Nur außerhalb des Kampfes änderbar."
+L["In groups: only my own damage"] = "In Gruppen: nur eigener Schaden"
+L["In groups and instances the game reports everyone's damage. DotColors then shows only what it can match to your own spells, and Blizzard shows your direct hits like Shadow Bolt. Can only be changed out of combat."] =
+  "In Gruppen und Instanzen meldet das Spiel den Schaden aller Spieler. DotColors zeigt dann nur, was es deinen eigenen Zaubern zuordnen kann, und Blizzard zeigt deine Direkttreffer wie Schattenblitz. Nur außerhalb des Kampfes änderbar."
 L["Troubleshooting"] = "Fehlersuche"
 L["Write matches to chat"] = "Zuordnung im Chat mitschreiben"
 L["Writes every hit and the DoT it was matched to into chat."] =

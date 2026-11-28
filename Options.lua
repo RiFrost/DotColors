@@ -50,8 +50,21 @@ local function buildGeneralPage(page)
       ns.applyBlizzardNumbers()
     end,
   }):SetPoint("TOPLEFT", LEFT, -218)
+  form:checkbox(page, {
+    label = L["In groups: only my own damage"],
+    tooltip = L["In groups and instances the game reports everyone's damage. DotColors then shows only what it can match to your own spells, and Blizzard shows your direct hits like Shadow Bolt. Can only be changed out of combat."],
+    get = function() return ns.db.ownDamageInGroups end,
+    set = function(value)
+      if InCombatLockdown() then
+        ns.print(L["Please change this outside of combat."])
+        return false
+      end
+      ns.db.ownDamageInGroups = value
+      ns.applyBlizzardNumbers()
+    end,
+  }):SetPoint("TOPLEFT", LEFT, -244)
 
-  Widgets.heading(page, L["Minimap"], 24, -256)
+  Widgets.heading(page, L["Minimap"], 24, -282)
   form:checkbox(page, {
     label = L["Show minimap button"],
     tooltip = L["The round button at the edge of the minimap. Drag it to move it along the edge."],
@@ -60,10 +73,10 @@ local function buildGeneralPage(page)
       ns.db.minimap.show = value
       ns.updateMinimapButton()
     end,
-  }):SetPoint("TOPLEFT", LEFT, -280)
+  }):SetPoint("TOPLEFT", LEFT, -306)
 
-  Widgets.heading(page, L["Troubleshooting"], 24, -318)
-  settingCheckbox(page, "debug", L["Write matches to chat"], L["Writes every hit and the DoT it was matched to into chat."], -342)
+  Widgets.heading(page, L["Troubleshooting"], 24, -344)
+  settingCheckbox(page, "debug", L["Write matches to chat"], L["Writes every hit and the DoT it was matched to into chat."], -368)
 end
 
 local function buildDisplayPage(page)

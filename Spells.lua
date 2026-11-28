@@ -86,15 +86,16 @@ end
 
 -- Every hit type in display order, with its label and horizontal lane offset.
 -- Lanes keep numbers of different types from covering each other.
+-- own: matched to the player's own cast, so it is shown in the group mode too.
 ns.KINDS = {
-  { key = "corruption", label = L["Corruption"],              lane = -50 },
-  { key = "agony",      label = L["Bane of Agony"],           lane = -15 },
-  { key = "immolate",   label = L["Immolate"],                lane = 25 },
-  { key = "siphon",     label = L["Siphon Life"],             lane = 60 },
-  { key = "lash",       label = L["Lash of Pain (pet)"],      lane = -90 },
-  { key = "petfire",    label = L["Firebolt (pet)"],          lane = 25 },
-  { key = "drain",      label = L["Drain Life / Drain Soul"], lane = 95 },
-  { key = "wrack",      label = L["Wrack"],                   lane = 95 },  -- never channeled together with Drain
+  { key = "corruption", label = L["Corruption"],              lane = -50, own = true },
+  { key = "agony",      label = L["Bane of Agony"],           lane = -15, own = true },
+  { key = "immolate",   label = L["Immolate"],                lane = 25,  own = true },
+  { key = "siphon",     label = L["Siphon Life"],             lane = 60,  own = true },
+  { key = "lash",       label = L["Lash of Pain (pet)"],      lane = -90, own = true },
+  { key = "petfire",    label = L["Firebolt (pet)"],          lane = 25,  own = true },
+  { key = "drain",      label = L["Drain Life / Drain Soul"], lane = 95,  own = true },
+  { key = "wrack",      label = L["Wrack"],                   lane = 95,  own = true },  -- never channeled together with Drain
   { key = "shadow",     label = L["Other Shadow"],            lane = 0 },
   { key = "fire",       label = L["Other Fire"],              lane = 0 },
   { key = "physical",   label = L["Physical"],                lane = 0 },
