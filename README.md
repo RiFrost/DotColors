@@ -1,6 +1,10 @@
+<p align="center"><img src=".github/logo.png" alt="DotColors logo" width="160"></p>
+
 # DotColors
 
 **Colored damage numbers per damage-over-time spell for WoW: Forever.**
+
+[![CurseForge](https://img.shields.io/badge/CurseForge-DotColors-f16436?logo=curseforge&logoColor=white)](https://www.curseforge.com/wow/addons/dotcolors) [![Latest release](https://img.shields.io/github/v/release/RiFrost/DotColors)](https://github.com/RiFrost/DotColors/releases/latest)
 
 As a Warlock you have several DoTs ticking on the same target, and the default damage numbers all look alike. DotColors replaces them with its own floating numbers and gives every DoT its own color, so you can see at a glance which tick came from which spell.
 
