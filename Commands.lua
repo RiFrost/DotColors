@@ -41,13 +41,8 @@ function commands.icons()
 end
 
 function commands.physical()
-  ns.db.showPhysical = not ns.db.showPhysical
-  ns.print(string.format(L["Show physical damage: %s"], ns.onOff(ns.db.showPhysical)))
-end
-
-function commands.only()
-  ns.db.onlyDots = not ns.db.onlyDots
-  ns.print(string.format(L["Only recognized DoTs: %s"], ns.onOff(ns.db.onlyDots)))
+  ns.db.shown.physical = not ns.db.shown.physical
+  ns.print(string.format(L["Show physical damage: %s"], ns.onOff(ns.db.shown.physical)))
 end
 
 function commands.size(argument)
@@ -104,7 +99,6 @@ function commands.help()
     L["/dc move - unlock the fixed anchor"],
     L["/dc icons - spell icons"],
     L["/dc physical - show physical damage"],
-    L["/dc only - only recognized DoTs"],
     L["/dc blizz - hide Blizzard numbers (/dc blizz status: details)"],
     L["/dc minimap - minimap button"],
     L["/dc debug - write each hit to chat"],

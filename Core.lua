@@ -43,8 +43,11 @@ ns.DEFAULTS = {
   showOnNameplates = true,
   hideBlizzardNumbers = true,
   ownDamageInGroups = true,  -- in groups and instances, show only damage recognized as the player's own
-  onlyDots = false,
-  showPhysical = true,
+  shown = {             -- false hides that hit type's numbers
+    corruption = true, agony = true, immolate = true, siphon = true,
+    lash = true, petfire = true, drain = true, wrack = true,
+    shadow = true, fire = true, physical = true, other = true,
+  },
   debug = false,
   fontSize = 18,
   duration = 1.6,       -- seconds a number stays on screen
@@ -90,10 +93,25 @@ local function migrateSettings(saved)
   end
 end
 
+--- Up to version 1.2, "Only recognized DoTs" and "Show physical damage"
+--- were the only ways to hide numbers. Turns them into the switch per hit type.
+local function migrateHiddenKinds(saved)
+  if saved.onlyDots == nil and saved.showPhysical == nil then return end
+  saved.shown = saved.shown or {}
+  if saved.onlyDots then
+    for _, kind in ipairs(ns.KINDS) do
+      if not ns.DOTS[kind.key] then saved.shown[kind.key] = false end
+    end
+  end
+  if saved.showPhysical == false then saved.shown.physical = false end
+  saved.onlyDots, saved.showPhysical = nil, nil
+end
+
 --- Loads the saved settings into ns.db, filling in anything missing.
 function ns.loadSettings()
   DotColorsDB = DotColorsDB or {}
   migrateSettings(DotColorsDB)
+  migrateHiddenKinds(DotColorsDB)
   fillDefaults(ns.DEFAULTS, DotColorsDB)
   ns.db = DotColorsDB
 end

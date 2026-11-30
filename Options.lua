@@ -33,10 +33,8 @@ local function buildGeneralPage(page)
   settingCheckbox(page, "showOnNameplates", L["Show above nameplates"],
     L["Numbers appear above the enemy that was hit. Off: every number appears at the fixed anchor (Position page)."], -78)
   settingCheckbox(page, "showIcons", L["Spell icons"], L["A small spell icon next to each number."], -104)
-  settingCheckbox(page, "showPhysical", L["Show physical damage"], L["For example your demon's melee attacks."], -130)
-  settingCheckbox(page, "onlyDots", L["Only recognized DoTs"], L["Hide everything that could not be matched to a DoT."], -156)
 
-  Widgets.heading(page, L["Blizzard"], 24, -194)
+  Widgets.heading(page, L["Blizzard"], 24, -142)
   form:checkbox(page, {
     label = L["Hide Blizzard damage numbers"],
     tooltip = L["Turns off the game's own numbers above enemies so nothing shows twice. Can only be changed out of combat."],
@@ -49,7 +47,7 @@ local function buildGeneralPage(page)
       ns.db.hideBlizzardNumbers = value
       ns.applyBlizzardNumbers()
     end,
-  }):SetPoint("TOPLEFT", LEFT, -218)
+  }):SetPoint("TOPLEFT", LEFT, -166)
   form:checkbox(page, {
     label = L["In groups: only my own damage"],
     tooltip = L["In groups and instances the game reports everyone's damage. DotColors then shows only what it can match to your own spells, and Blizzard shows your direct hits like Shadow Bolt. Can only be changed out of combat."],
@@ -62,9 +60,9 @@ local function buildGeneralPage(page)
       ns.db.ownDamageInGroups = value
       ns.applyBlizzardNumbers()
     end,
-  }):SetPoint("TOPLEFT", LEFT, -244)
+  }):SetPoint("TOPLEFT", LEFT, -192)
 
-  Widgets.heading(page, L["Minimap"], 24, -282)
+  Widgets.heading(page, L["Minimap"], 24, -230)
   form:checkbox(page, {
     label = L["Show minimap button"],
     tooltip = L["The round button at the edge of the minimap. Drag it to move it along the edge."],
@@ -73,10 +71,10 @@ local function buildGeneralPage(page)
       ns.db.minimap.show = value
       ns.updateMinimapButton()
     end,
-  }):SetPoint("TOPLEFT", LEFT, -306)
+  }):SetPoint("TOPLEFT", LEFT, -254)
 
-  Widgets.heading(page, L["Troubleshooting"], 24, -344)
-  settingCheckbox(page, "debug", L["Write matches to chat"], L["Writes every hit and the DoT it was matched to into chat."], -368)
+  Widgets.heading(page, L["Troubleshooting"], 24, -292)
+  settingCheckbox(page, "debug", L["Write matches to chat"], L["Writes every hit and the DoT it was matched to into chat."], -316)
 end
 
 local function buildDisplayPage(page)
@@ -101,11 +99,19 @@ local function buildDisplayPage(page)
   critNote:SetPoint("TOPLEFT", spacingNote, "BOTTOMLEFT", 0, -6)  -- follows the first note, however many lines it wraps to
 end
 
-local function buildColorsPage(page)
-  Widgets.heading(page, L["Color per spell"], 24, -54)
+local function buildSpellsPage(page)
+  Widgets.heading(page, L["Show and color per spell"], 24, -54)
   local tooltip = L["Left-click: pick a color"] .. "\n" .. L["Shift-click: show a sample number"] .. "\n" .. L["Right-click: default color"]
   local y = -76
   for _, kind in ipairs(ns.KINDS) do
+    local shown = form:checkbox(page, {
+      label = "",
+      get = function() return ns.db.shown[kind.key] end,
+      set = function(value) ns.db.shown[kind.key] = value end,
+    })
+    Widgets.setTooltip(shown, kind.label, L["Show this spell's numbers."])
+    shown:SetSize(22, 22)
+    shown:SetPoint("TOPLEFT", 22, y + 1)
     form:colorRow(page, {
       label = kind.label,
       tooltip = tooltip,
@@ -113,10 +119,10 @@ local function buildColorsPage(page)
       get = function() return ns.db.colors[kind.key] end,
       set = function(color) ns.db.colors[kind.key] = color end,
       preview = function() ns.showSample(kind.key) end,
-    }):SetPoint("TOPLEFT", 24, y)
+    }):SetPoint("TOPLEFT", 46, y)
     y = y - 22
   end
-  Widgets.note(page, L["Left-click: pick a color   Shift-click: sample   Right-click: default"], 28, y - 8)
+  Widgets.note(page, L["Checkbox: show or hide   Left-click: pick a color   Shift-click: sample   Right-click: default"], 28, y - 8)
 end
 
 local function buildPositionPage(page)
@@ -162,7 +168,7 @@ local function buildWindow()
   local pages = {
     { title = L["General"],  build = buildGeneralPage },
     { title = L["Display"],  build = buildDisplayPage },
-    { title = L["Colors"],   build = buildColorsPage },
+    { title = L["Spells"],   build = buildSpellsPage },
     { title = L["Position"], build = buildPositionPage },
   }
   for _, page in ipairs(pages) do
