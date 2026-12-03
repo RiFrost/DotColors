@@ -2,7 +2,7 @@
 
 All notable changes to DotColors are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 1.3.1 (2026-12-03)
 
 ### Fixed
 
