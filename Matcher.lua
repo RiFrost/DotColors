@@ -15,7 +15,7 @@ local GROUP_TICK_TOLERANCE = 0.15  -- stricter in groups, so others' hits rarely
                                    -- (measured ticks were never more than 0.08 s off)
 local DIRECT_HIT_WINDOW = 0.25  -- a hit this soon after the cast is the spell's direct damage
 local PET_HIT_WINDOW = 0.3      -- a pet spell hits within this time of the pet's cast
-local DIRECT_ICON_WINDOW = 3    -- unmatched hits borrow the icon of a cast this recent
+local RECENT_CAST_WINDOW = 3    -- a direct spell's hit lands within this time of its cast (travel time)
 local DURATION_GRACE = 3        -- keep a DoT a little past its duration for late ticks
 local FORGET_AFTER = 60         -- forget enemies not seen for this many seconds
 local WRACK_SPEEDUP = 2         -- Wrack makes Corruption, Agony and Siphon Life tick this much faster
@@ -173,6 +173,13 @@ local function matchDotTick(key, state, school, now)
   return bestKind, dot.icon, bestError
 end
 
+--- True if the player cast a direct spell at this enemy so recently that
+--- its hit may still be on the way.
+function ns.castRecentlyAt(key, now)
+  local cast = enemies[key] and enemies[key].directCast
+  return cast ~= nil and now - cast.time < RECENT_CAST_WINDOW
+end
+
 --- Classifies one hit on an enemy.
 --- Returns the hit type (a key of ns.KIND_BY_KEY), an icon or nil,
 --- and how far off the expected time it was (nil when unknown).
@@ -189,8 +196,7 @@ function ns.classifyHit(key, school, now)
     return channel.kind, channel.icon
   end
 
-  local recentCast = state and state.directCast
-  local icon = recentCast and now - recentCast.time < DIRECT_ICON_WINDOW and recentCast.icon or nil
+  local icon = ns.castRecentlyAt(key, now) and state.directCast.icon or nil
   if school == ns.SCHOOL.SHADOW then return "shadow", icon end
   if school == ns.SCHOOL.FIRE then return "fire", icon end
   if school == ns.SCHOOL.PHYSICAL then return "physical" end
