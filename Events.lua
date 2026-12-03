@@ -78,13 +78,18 @@ function handlers.UNIT_COMBAT(unit, action, flag, amount, school)
   if ns.isSecret(school) then school = 0 end
   local isCrit = not ns.isSecret(flag) and flag == "CRITICAL"
 
-  local kind, icon, offBy = ns.classifyHit(key, school, GetTime())
+  local now = GetTime()
+  local kind, icon, offBy = ns.classifyHit(key, school, now)
   ns.debug(string.format(L["%s | school %s | %s"], unit, tostring(school), ns.KIND_BY_KEY[kind].label)
     .. (offBy and string.format(L[" (off by %.2fs)"], offBy) or ""))
 
   if not ns.db.shown[kind] then return end
+  local isOwn = ns.KIND_BY_KEY[kind].own
   -- In a group, anything not matched to the player's own casts may be someone else's.
-  if ns.isGroupMode() and not ns.KIND_BY_KEY[kind].own then return end
+  if ns.isGroupMode() and not isOwn then return end
+  -- Out of combat, the player isn't hitting anything, so the hit is someone else's.
+  -- Exception: the player's opening hit can land before the game flags them as in combat.
+  if not isOwn and not InCombatLockdown() and not ns.castRecentlyAt(key, now) then return end
 
   ns.showNumber(kind, amount, isCrit, icon, ns.nameplateFor(unit))
 end

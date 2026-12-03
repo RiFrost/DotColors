@@ -2,6 +2,12 @@
 
 All notable changes to DotColors are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- Out of combat, damage other players deal to your target no longer shows up on your screen
+
 ## 1.3.0 (2026-11-30)
 
 ### Added
