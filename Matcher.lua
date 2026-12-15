@@ -176,7 +176,7 @@ local function matchDotTick(key, state, school, now)
     dot.lastTick = now  -- re-align to the real tick so small delays don't add up
   end
   dot.awaitingDirectHit = false
-  return bestKind, dot.icon, bestError
+  return bestKind, dot.icon, bestError, isDirectHit
 end
 
 --- True if the player cast a direct spell at this enemy so recently that
@@ -188,14 +188,16 @@ end
 
 --- Classifies one hit on an enemy.
 --- Returns the hit type (a key of ns.KIND_BY_KEY), an icon or nil,
---- and how far off the expected time it was (nil when unknown).
+--- how far off the expected time it was (nil when unknown), and true
+--- if it was a DoT's direct hit right after the cast instead of a tick.
 function ns.classifyHit(key, school, now)
   local state = enemies[key]
   if state then
     local kind, icon, err = matchPetHit(state, school, now)
     if kind then return kind, icon, err end
-    kind, icon, err = matchDotTick(key, state, school, now)
-    if kind then return kind, icon, err end
+    local isDirectHit
+    kind, icon, err, isDirectHit = matchDotTick(key, state, school, now)
+    if kind then return kind, icon, err, isDirectHit end
   end
 
   if channel and channel.enemy == key and school == ns.SCHOOL.SHADOW then

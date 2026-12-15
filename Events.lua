@@ -97,12 +97,12 @@ function handlers.UNIT_COMBAT(unit, action, flag, amount, school)
   local isCrit = not ns.isSecret(flag) and flag == "CRITICAL"
 
   local now = GetTime()
-  local kind, icon, offBy = ns.classifyHit(key, school, now)
+  local kind, icon, offBy, isDirectHit = ns.classifyHit(key, school, now)
   ns.debug(string.format(L["%s | school %s | %s"], unit, tostring(school), ns.KIND_BY_KEY[kind].label)
     .. (offBy and string.format(L[" (off by %.2fs)"], offBy) or ""))
 
   local isOwn = ns.KIND_BY_KEY[kind].own
-  if isOwn then ns.countHit(kind, isCrit) end  -- counted even while its numbers are hidden
+  if isOwn then ns.countHit(kind, isCrit, isDirectHit) end  -- counted even while its numbers are hidden
 
   if not ns.db.shown[kind] then return end
   -- In a group, anything not matched to the player's own casts may be someone else's.

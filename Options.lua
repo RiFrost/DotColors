@@ -170,24 +170,36 @@ local function buildPositionPage(page)
   center:SetPoint("LEFT", move, "RIGHT", 8, 0)
 end
 
-local NO_STATS = { casts = 0, hits = 0, crits = 0, damage = 0, overkill = 0 }
+local NO_STATS = { casts = 0, hits = 0, directHits = 0, crits = 0, damage = 0 }
 local STATS_LABEL_WIDTH = 130
+local STATS_HEADING_WIDTH = 80
 
--- Columns of the statistics table: heading, right edge on the page, text for one spell's counters.
+-- Columns of the statistics table: heading, explanation, right edge on the
+-- page, and the text for one spell's counters.
 local STATS_COLUMNS = {
-  { title = L["Casts"],      right = 206, text = function(s) return integer(s.casts) end },
-  { title = L["Ticks"],      right = 252, text = function(s) return integer(s.hits) end },
-  { title = L["Ticks/cast"], right = 314, text = function(s) return ratio(s.hits, s.casts, "%.1f") end },
-  { title = L["Crits"],      right = 360, text = function(s) return ratio(s.crits * 100, s.hits, "%.0f%%") end },
-  { title = L["Damage"],     right = 420, text = function(s) return s.damage > 0 and shortNumber(s.damage) or "-" end },
-  { title = L["Per tick"],   right = 478, text = function(s)
-      return (s.damage > 0 and s.hits > 0) and shortNumber(s.damage / s.hits) or "-"
-    end },
-  { title = L["Share"],      right = 526, text = function(s)
-      return s.damage > 0 and ratio(s.damage * 100, ns.stats.totalDamage, "%.0f%%") or "-"
-    end },
-  { title = L["Overkill"],   right = 576, text = function(s)
-      return s.damage > 0 and ratio(s.overkill * 100, s.damage, "%.0f%%") or "-"
+  { title = L["Casts"], right = 210,
+    tooltip = L["How often you cast the spell."],
+    text = function(s) return integer(s.casts) end },
+  { title = L["Hits"], right = 262,
+    tooltip = L["Hits DotColors matched to the spell: DoT ticks, Immolate's initial damage, channel ticks and pet attacks. Only hits on your target and on enemies with a visible nameplate are seen."],
+    text = function(s) return integer(s.hits) end },
+  { title = L["Crits"], right = 312,
+    tooltip = L["Share of the hits that were critical."],
+    text = function(s) return ratio(s.crits * 100, s.hits, "%.0f%%") end },
+  { title = L["Damage"], right = 376,
+    tooltip = L["Total damage from the game's damage meter, added after each fight."],
+    text = function(s) return s.damage > 0 and shortNumber(s.damage) or "-" end },
+  { title = L["Per hit"], right = 440,
+    tooltip = L["Average damage per hit: damage divided by hits."],
+    text = function(s) return (s.damage > 0 and s.hits > 0) and shortNumber(s.damage / s.hits) or "-" end },
+  { title = L["Share"], right = 494,
+    tooltip = L["Part of all your damage that came from this spell, your pet's damage included."],
+    text = function(s) return s.damage > 0 and ratio(s.damage * 100, ns.stats.totalDamage, "%.0f%%") or "-" end },
+  { title = L["Ticks used"], right = 572,
+    tooltip = L["Ticks that arrived, out of all the ticks your casts could have made. Below 100%: the enemy died first or you recast the DoT early. While Wrack speeds up the ticks it can go above 100%."],
+    text = function(s, kind)
+      local used = ns.ticksUsed(kind, s)
+      return used and string.format("%.0f%%", used * 100) or "-"
     end },
 }
 
@@ -195,9 +207,14 @@ local function buildStatsPage(page)
   Widgets.heading(page, L["Statistics per spell"], 24, -54)
   local y = -80
   for _, column in ipairs(STATS_COLUMNS) do
-    local heading = page:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local heading = CreateFrame("Frame", nil, page)
+    heading:SetSize(STATS_HEADING_WIDTH, 14)
     heading:SetPoint("TOPRIGHT", page, "TOPLEFT", column.right, y)
-    heading:SetText(column.title)
+    local title = heading:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    title:SetPoint("TOPRIGHT")
+    title:SetText(column.title)
+    heading:EnableMouse(true)
+    Widgets.setTooltip(heading, column.title, column.tooltip)
   end
 
   local rows = {}
@@ -228,11 +245,11 @@ local function buildStatsPage(page)
       row.label:SetText("|cff" .. ns.toHex(ns.db.colors[key]) .. row.kind.label .. "|r")
       local stats = ns.stats.spells[key] or NO_STATS
       for i, column in ipairs(STATS_COLUMNS) do
-        row.cells[i]:SetText(column.text(stats))
+        row.cells[i]:SetText(column.text(stats, key))
       end
     end
     since:SetText(string.format(L["Counted on this character since %s. Damage comes from the game's damage meter and is added after each fight."],
-      date("%x", ns.stats.since)) .. "\n" .. L["Share: part of all your damage, pet included. Overkill: damage beyond the enemy's remaining health, e.g. a DoT still ticking when the enemy died."])
+      date("%x", ns.stats.since)) .. "\n" .. L["Hover over a column heading for an explanation."])
   end
   page:HookScript("OnShow", update)
   form:add(page, update)

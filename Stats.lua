@@ -1,7 +1,6 @@
 -- Stats.lua
 -- Statistics per spell, saved per character: casts, hits and crits that
--- DotColors counts itself, and damage and overkill from the game's
--- built-in damage meter.
+-- DotColors counts itself, and damage from the game's built-in damage meter.
 --
 -- Damage amounts in combat are secret values and can't be added up. The
 -- damage meter (C_DamageMeter) however reports each finished fight's damage
@@ -12,9 +11,11 @@
 local _, ns = ...
 local L = ns.L
 
-local COUNTERS = { "casts", "hits", "crits", "damage", "overkill" }
+-- hits: every matched hit; directHits: the part of them that was a DoT's
+-- initial damage (Immolate) rather than a tick.
+local COUNTERS = { "casts", "hits", "directHits", "crits", "damage" }
 
-local counted = {}         -- fight (session ID) -> spell ID -> { damage, overkill } already added
+local counted = {}         -- fight (session ID) -> spell ID -> damage already added
 local baselineTaken = false
 
 -- totalDamage: all damage of the player and their pet, for each spell's share.
@@ -54,10 +55,21 @@ function ns.countCast(kind)
   stats.casts = stats.casts + 1
 end
 
-function ns.countHit(kind, isCrit)
+function ns.countHit(kind, isCrit, isDirectHit)
   local stats = ns.spellStats(kind)
   stats.hits = stats.hits + 1
   if isCrit then stats.crits = stats.crits + 1 end
+  if isDirectHit then stats.directHits = stats.directHits + 1 end
+end
+
+--- How many of the ticks the DoT's casts could have made actually arrived (0-1),
+--- or nil for hit types that aren't DoTs or weren't cast yet.
+--- Wrack's faster ticks can push it above 1.
+function ns.ticksUsed(kind, stats)
+  local dot = ns.DOTS[kind]
+  if not dot or stats.casts == 0 then return nil end
+  local ticksPerCast = dot.duration / dot.interval
+  return (stats.hits - stats.directHits) / (stats.casts * ticksPerCast)
 end
 
 ---------------------------------------------------------------------------
@@ -114,20 +126,18 @@ local function readDamageMeter(addToStats)
     held[id] = true
     counted[id] = counted[id] or {}
     forEachSpellInFight(id, function(spell)
-      local damage, overkill = readable(spell.totalAmount), readable(spell.overkillAmount)
-      if not damage or not overkill or ns.isSecret(spell.spellID) then return end
-      local seen = counted[id][spell.spellID] or { damage = 0, overkill = 0 }
-      if addToStats then
-        local newDamage = math.max(damage - seen.damage, 0)
-        ns.stats.totalDamage = ns.stats.totalDamage + newDamage
+      local damage = readable(spell.totalAmount)
+      if not damage or ns.isSecret(spell.spellID) then return end
+      local before = counted[id][spell.spellID] or 0
+      if addToStats and damage > before then
+        ns.stats.totalDamage = ns.stats.totalDamage + damage - before
         local kind = ownKindOf(spell.spellID)
         if kind then
           local stats = ns.spellStats(kind)
-          stats.damage = stats.damage + newDamage
-          stats.overkill = stats.overkill + math.max(overkill - seen.overkill, 0)
+          stats.damage = stats.damage + damage - before
         end
       end
-      counted[id][spell.spellID] = { damage = math.max(seen.damage, damage), overkill = math.max(seen.overkill, overkill) }
+      counted[id][spell.spellID] = math.max(before, damage)
     end)
   end
   for id in pairs(counted) do
@@ -163,9 +173,8 @@ function ns.printDamageMeter()
     local fields = {}
     for field in pairs(spell) do fields[#fields + 1] = field end
     table.sort(fields)
-    local function shown(value) return ns.isSecret(value) and "<secret>" or tostring(value) end
-    print(string.format("  %s (%s) = %s, overkill %s -> %s | %s", tostring(ns.spellName(spell.spellID)),
-      tostring(spell.spellID), shown(spell.totalAmount), shown(spell.overkillAmount),
-      tostring(ownKindOf(spell.spellID)), table.concat(fields, ", ")))
+    local amount = ns.isSecret(spell.totalAmount) and "<secret>" or tostring(spell.totalAmount)
+    print(string.format("  %s (%s) = %s -> %s | %s", tostring(ns.spellName(spell.spellID)), tostring(spell.spellID),
+      amount, tostring(ownKindOf(spell.spellID)), table.concat(fields, ", ")))
   end)
 end
