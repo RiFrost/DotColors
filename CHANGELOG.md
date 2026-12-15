@@ -6,7 +6,7 @@ All notable changes to DotColors are listed here. Versions follow [Semantic Vers
 
 ### Added
 
-- Statistics page: casts, ticks, ticks per cast, crit rate, total damage and damage per tick for each of your spells, saved per character, with a reset button. Damage comes from the game's built-in damage meter and is added after each fight.
+- Statistics page: casts, ticks, ticks per cast, crit rate, total damage, damage per tick, share of all your damage and overkill (damage wasted on an enemy that was already dying) for each of your spells, saved per character, with a reset button. Damage comes from the game's built-in damage meter and is added after each fight.
 - `/dc meter` shows what the damage meter reports for the last fight
 
 ### Changed

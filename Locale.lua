@@ -149,6 +149,10 @@ L["Ticks/cast"] = "Ticks/Cast"
 L["Crits"] = "Krits"
 L["Damage"] = "Schaden"
 L["Per tick"] = "Ø pro Tick"
+L["Share"] = "Anteil"
+L["Overkill"] = "Overkill"
+L["Share: part of all your damage, pet included. Overkill: damage beyond the enemy's remaining health, e.g. a DoT still ticking when the enemy died."] =
+  "Anteil: Teil deines gesamten Schadens, Begleiter eingeschlossen. Overkill: Schaden über das restliche Leben des Gegners hinaus, z. B. ein DoT, der beim Tod noch lief."
 L["Reset statistics"] = "Statistik zurücksetzen"
 L["Reset the statistics of this character?"] = "Die Statistik dieses Charakters zurücksetzen?"
 L["Counted on this character since %s. Damage comes from the game's damage meter and is added after each fight."] =

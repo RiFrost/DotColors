@@ -1,6 +1,7 @@
 -- Stats.lua
 -- Statistics per spell, saved per character: casts, hits and crits that
--- DotColors counts itself, and damage from the game's built-in damage meter.
+-- DotColors counts itself, and damage and overkill from the game's
+-- built-in damage meter.
 --
 -- Damage amounts in combat are secret values and can't be added up. The
 -- damage meter (C_DamageMeter) however reports each finished fight's damage
@@ -11,16 +12,24 @@
 local _, ns = ...
 local L = ns.L
 
-local counted = {}         -- fight (session ID) -> spell ID -> damage already added
+local COUNTERS = { "casts", "hits", "crits", "damage", "overkill" }
+
+local counted = {}         -- fight (session ID) -> spell ID -> { damage, overkill } already added
 local baselineTaken = false
 
+-- totalDamage: all damage of the player and their pet, for each spell's share.
 local function newStats()
-  return { since = time(), spells = {} }
+  return { since = time(), totalDamage = 0, spells = {} }
 end
 
 --- Loads the saved statistics into ns.stats.
+--- Counters added in later versions start at zero.
 function ns.loadStats()
   DotColorsStats = DotColorsStats or newStats()
+  DotColorsStats.totalDamage = DotColorsStats.totalDamage or 0
+  for _, counters in pairs(DotColorsStats.spells) do
+    for _, name in ipairs(COUNTERS) do counters[name] = counters[name] or 0 end
+  end
   ns.stats = DotColorsStats
 end
 
@@ -34,7 +43,8 @@ end
 function ns.spellStats(kind)
   local spells = ns.stats.spells
   if not spells[kind] then
-    spells[kind] = { casts = 0, hits = 0, crits = 0, damage = 0 }
+    spells[kind] = {}
+    for _, name in ipairs(COUNTERS) do spells[kind][name] = 0 end
   end
   return spells[kind]
 end
@@ -89,6 +99,12 @@ local function heldFights()
   return ids
 end
 
+--- A number from the meter, or nil while it is secret.
+local function readable(value)
+  if ns.isSecret(value) then return nil end
+  return tonumber(value) or 0
+end
+
 --- Reads every fight the meter holds and adds damage that wasn't counted yet.
 --- With addToStats false the damage is only marked as counted.
 local function readDamageMeter(addToStats)
@@ -98,15 +114,20 @@ local function readDamageMeter(addToStats)
     held[id] = true
     counted[id] = counted[id] or {}
     forEachSpellInFight(id, function(spell)
-      if ns.isSecret(spell.spellID) or ns.isSecret(spell.totalAmount) then return end
-      local damage = tonumber(spell.totalAmount) or 0
-      local before = counted[id][spell.spellID] or 0
-      local kind = addToStats and damage > before and ownKindOf(spell.spellID)
-      if kind then
-        local stats = ns.spellStats(kind)
-        stats.damage = stats.damage + damage - before
+      local damage, overkill = readable(spell.totalAmount), readable(spell.overkillAmount)
+      if not damage or not overkill or ns.isSecret(spell.spellID) then return end
+      local seen = counted[id][spell.spellID] or { damage = 0, overkill = 0 }
+      if addToStats then
+        local newDamage = math.max(damage - seen.damage, 0)
+        ns.stats.totalDamage = ns.stats.totalDamage + newDamage
+        local kind = ownKindOf(spell.spellID)
+        if kind then
+          local stats = ns.spellStats(kind)
+          stats.damage = stats.damage + newDamage
+          stats.overkill = stats.overkill + math.max(overkill - seen.overkill, 0)
+        end
       end
-      counted[id][spell.spellID] = math.max(before, damage)
+      counted[id][spell.spellID] = { damage = math.max(seen.damage, damage), overkill = math.max(seen.overkill, overkill) }
     end)
   end
   for id in pairs(counted) do
@@ -142,8 +163,9 @@ function ns.printDamageMeter()
     local fields = {}
     for field in pairs(spell) do fields[#fields + 1] = field end
     table.sort(fields)
-    local amount = ns.isSecret(spell.totalAmount) and "<secret>" or tostring(spell.totalAmount)
-    print(string.format("  %s (%s) = %s -> %s | %s", tostring(ns.spellName(spell.spellID)), tostring(spell.spellID),
-      amount, tostring(ownKindOf(spell.spellID)), table.concat(fields, ", ")))
+    local function shown(value) return ns.isSecret(value) and "<secret>" or tostring(value) end
+    print(string.format("  %s (%s) = %s, overkill %s -> %s | %s", tostring(ns.spellName(spell.spellID)),
+      tostring(spell.spellID), shown(spell.totalAmount), shown(spell.overkillAmount),
+      tostring(ownKindOf(spell.spellID)), table.concat(fields, ", ")))
   end)
 end

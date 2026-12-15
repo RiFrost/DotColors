@@ -5,7 +5,7 @@ local _, ns = ...
 local L = ns.L
 local Widgets = ns.Widgets
 
-local WINDOW_WIDTH, WINDOW_HEIGHT = 720, 490
+local WINDOW_WIDTH, WINDOW_HEIGHT = 760, 490
 local PAGE_LIST_WIDTH = 160
 local LEFT = 26  -- left edge of a page's content
 
@@ -170,17 +170,24 @@ local function buildPositionPage(page)
   center:SetPoint("LEFT", move, "RIGHT", 8, 0)
 end
 
-local NO_STATS = { casts = 0, hits = 0, crits = 0, damage = 0 }
+local NO_STATS = { casts = 0, hits = 0, crits = 0, damage = 0, overkill = 0 }
+local STATS_LABEL_WIDTH = 130
 
 -- Columns of the statistics table: heading, right edge on the page, text for one spell's counters.
 local STATS_COLUMNS = {
-  { title = L["Casts"],      right = 236, text = function(s) return integer(s.casts) end },
-  { title = L["Ticks"],      right = 296, text = function(s) return integer(s.hits) end },
-  { title = L["Ticks/cast"], right = 366, text = function(s) return ratio(s.hits, s.casts, "%.1f") end },
-  { title = L["Crits"],      right = 420, text = function(s) return ratio(s.crits * 100, s.hits, "%.0f%%") end },
-  { title = L["Damage"],     right = 486, text = function(s) return s.damage > 0 and shortNumber(s.damage) or "-" end },
-  { title = L["Per tick"],   right = 546, text = function(s)
+  { title = L["Casts"],      right = 206, text = function(s) return integer(s.casts) end },
+  { title = L["Ticks"],      right = 252, text = function(s) return integer(s.hits) end },
+  { title = L["Ticks/cast"], right = 314, text = function(s) return ratio(s.hits, s.casts, "%.1f") end },
+  { title = L["Crits"],      right = 360, text = function(s) return ratio(s.crits * 100, s.hits, "%.0f%%") end },
+  { title = L["Damage"],     right = 420, text = function(s) return s.damage > 0 and shortNumber(s.damage) or "-" end },
+  { title = L["Per tick"],   right = 478, text = function(s)
       return (s.damage > 0 and s.hits > 0) and shortNumber(s.damage / s.hits) or "-"
+    end },
+  { title = L["Share"],      right = 526, text = function(s)
+      return s.damage > 0 and ratio(s.damage * 100, ns.stats.totalDamage, "%.0f%%") or "-"
+    end },
+  { title = L["Overkill"],   right = 576, text = function(s)
+      return s.damage > 0 and ratio(s.overkill * 100, s.damage, "%.0f%%") or "-"
     end },
 }
 
@@ -199,7 +206,7 @@ local function buildStatsPage(page)
       y = y - 20
       local label = page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
       label:SetPoint("TOPLEFT", LEFT, y)
-      label:SetWidth(150)
+      label:SetWidth(STATS_LABEL_WIDTH)
       label:SetJustifyH("LEFT")
       label:SetWordWrap(false)
       local cells = {}
@@ -225,7 +232,7 @@ local function buildStatsPage(page)
       end
     end
     since:SetText(string.format(L["Counted on this character since %s. Damage comes from the game's damage meter and is added after each fight."],
-      date("%x", ns.stats.since)))
+      date("%x", ns.stats.since)) .. "\n" .. L["Share: part of all your damage, pet included. Overkill: damage beyond the enemy's remaining health, e.g. a DoT still ticking when the enemy died."])
   end
   page:HookScript("OnShow", update)
   form:add(page, update)
