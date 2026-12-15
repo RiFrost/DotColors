@@ -139,3 +139,21 @@ L["/dc minimap - minimap button"] = "/dc minimap - Button an der Minikarte"
 L["All settings are in DotColors' own window (also: /dc)."] =
   "Alle Einstellungen sind im eigenen Fenster von DotColors (auch: /dc)."
 L["Open DotColors options"] = "DotColors-Optionen öffnen"
+
+-- Statistics
+L["Statistics"] = "Statistik"
+L["Statistics per spell"] = "Statistik pro Zauber"
+L["Casts"] = "Casts"
+L["Ticks"] = "Ticks"
+L["Ticks/cast"] = "Ticks/Cast"
+L["Crits"] = "Krits"
+L["Damage"] = "Schaden"
+L["Per tick"] = "Ø pro Tick"
+L["Reset statistics"] = "Statistik zurücksetzen"
+L["Reset the statistics of this character?"] = "Die Statistik dieses Charakters zurücksetzen?"
+L["Counted on this character since %s. Damage comes from the game's damage meter and is added after each fight."] =
+  "Auf diesem Charakter gezählt seit %s. Der Schaden kommt aus dem Schadensmesser des Spiels und wird nach jedem Kampf ergänzt."
+L["The damage meter is not available."] = "Der Schadensmesser des Spiels ist nicht verfügbar."
+L["Damage meter: %d fights held, latest %s"] = "Schadensmesser: %d Kämpfe gespeichert, letzter %s"
+L["/dc meter - what the damage meter reports for the last fight"] =
+  "/dc meter - was der Schadensmesser zum letzten Kampf meldet"

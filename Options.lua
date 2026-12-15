@@ -5,7 +5,7 @@ local _, ns = ...
 local L = ns.L
 local Widgets = ns.Widgets
 
-local WINDOW_WIDTH, WINDOW_HEIGHT = 640, 490
+local WINDOW_WIDTH, WINDOW_HEIGHT = 720, 490
 local PAGE_LIST_WIDTH = 160
 local LEFT = 26  -- left edge of a page's content
 
@@ -17,6 +17,19 @@ local function integer(value) return tostring(math.floor(value + 0.5)) end
 local function seconds(value) return string.format("%.1f s", value) end
 local function pixels(value) return integer(value) .. " px" end
 local function percent(value) return integer(value) .. " %" end
+
+--- Large numbers shortened: 12345 -> "12.3k", 1234567 -> "1.23M".
+local function shortNumber(value)
+  if value >= 1e6 then return string.format("%.2fM", value / 1e6) end
+  if value >= 1e4 then return string.format("%.1fk", value / 1e3) end
+  return integer(value)
+end
+
+--- part / whole in the given format, or "-" when there is nothing to divide by.
+local function ratio(part, whole, format)
+  if whole == 0 then return "-" end
+  return string.format(format, part / whole)
+end
 
 --- A checkbox for a simple on/off setting.
 local function settingCheckbox(page, key, label, tooltip, y)
@@ -157,6 +170,67 @@ local function buildPositionPage(page)
   center:SetPoint("LEFT", move, "RIGHT", 8, 0)
 end
 
+local NO_STATS = { casts = 0, hits = 0, crits = 0, damage = 0 }
+
+-- Columns of the statistics table: heading, right edge on the page, text for one spell's counters.
+local STATS_COLUMNS = {
+  { title = L["Casts"],      right = 236, text = function(s) return integer(s.casts) end },
+  { title = L["Ticks"],      right = 296, text = function(s) return integer(s.hits) end },
+  { title = L["Ticks/cast"], right = 366, text = function(s) return ratio(s.hits, s.casts, "%.1f") end },
+  { title = L["Crits"],      right = 420, text = function(s) return ratio(s.crits * 100, s.hits, "%.0f%%") end },
+  { title = L["Damage"],     right = 486, text = function(s) return s.damage > 0 and shortNumber(s.damage) or "-" end },
+  { title = L["Per tick"],   right = 546, text = function(s)
+      return (s.damage > 0 and s.hits > 0) and shortNumber(s.damage / s.hits) or "-"
+    end },
+}
+
+local function buildStatsPage(page)
+  Widgets.heading(page, L["Statistics per spell"], 24, -54)
+  local y = -80
+  for _, column in ipairs(STATS_COLUMNS) do
+    local heading = page:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    heading:SetPoint("TOPRIGHT", page, "TOPLEFT", column.right, y)
+    heading:SetText(column.title)
+  end
+
+  local rows = {}
+  for _, kind in ipairs(ns.KINDS) do
+    if kind.own then
+      y = y - 20
+      local label = page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+      label:SetPoint("TOPLEFT", LEFT, y)
+      label:SetWidth(150)
+      label:SetJustifyH("LEFT")
+      label:SetWordWrap(false)
+      local cells = {}
+      for i, column in ipairs(STATS_COLUMNS) do
+        cells[i] = page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        cells[i]:SetPoint("TOPRIGHT", page, "TOPLEFT", column.right, y)
+      end
+      rows[#rows + 1] = { kind = kind, label = label, cells = cells }
+    end
+  end
+
+  local since = Widgets.note(page, "", LEFT, y - 28, 500)
+  local reset = Widgets.button(page, L["Reset statistics"], 160, function() StaticPopup_Show("DOTCOLORS_RESET_STATS") end)
+  reset:SetPoint("TOPLEFT", since, "BOTTOMLEFT", -2, -12)
+
+  local function update()
+    for _, row in ipairs(rows) do
+      local key = row.kind.key
+      row.label:SetText("|cff" .. ns.toHex(ns.db.colors[key]) .. row.kind.label .. "|r")
+      local stats = ns.stats.spells[key] or NO_STATS
+      for i, column in ipairs(STATS_COLUMNS) do
+        row.cells[i]:SetText(column.text(stats))
+      end
+    end
+    since:SetText(string.format(L["Counted on this character since %s. Damage comes from the game's damage meter and is added after each fight."],
+      date("%x", ns.stats.since)))
+  end
+  page:HookScript("OnShow", update)
+  form:add(page, update)
+end
+
 --- Builds the window the first time it is needed.
 local function buildWindow()
   window = Widgets.dialog("DotColorsOptions", "DotColors", WINDOW_WIDTH, WINDOW_HEIGHT)
@@ -170,6 +244,7 @@ local function buildWindow()
     { title = L["Display"],  build = buildDisplayPage },
     { title = L["Spells"],   build = buildSpellsPage },
     { title = L["Position"], build = buildPositionPage },
+    { title = L["Statistics"], build = buildStatsPage },
   }
   for _, page in ipairs(pages) do
     page.frame = CreateFrame("Frame", nil, window)
@@ -209,6 +284,19 @@ StaticPopupDialogs["DOTCOLORS_RESET"] = {
     ns.resetSettings()
     ns.placeAnchor()
     ns.updateMinimapButton()
+    ns.refreshOptions()
+  end,
+  timeout = 0,
+  whileDead = true,
+  hideOnEscape = true,
+}
+
+StaticPopupDialogs["DOTCOLORS_RESET_STATS"] = {
+  text = L["Reset the statistics of this character?"],
+  button1 = YES,
+  button2 = NO,
+  OnAccept = function()
+    ns.resetStats()
     ns.refreshOptions()
   end,
   timeout = 0,

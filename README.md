@@ -45,12 +45,13 @@ Hits that can't be matched to one of these spells (for example Rain of Fire, Hel
 
 Open the options window by clicking the DotColors button at the edge of the minimap, through the AddOn menu (puzzle icon), or by typing `/dc`. Right-click the minimap button for a preview of all colors; drag it to move it along the edge.
 
-The options window has four pages:
+The options window has five pages:
 
 - **General:** where numbers appear, icons, hiding Blizzard's numbers, group mode, minimap button
 - **Display:** font size, display time, rise height, spacing between spells, gap between stacked numbers
 - **Spells:** tick or untick a spell to show or hide its numbers; click a color to change it, Shift-click for a sample number, right-click to reset it
 - **Position:** move the fixed anchor used when no nameplate is visible
+- **Statistics:** casts, ticks, ticks per cast, crit rate, total damage and damage per tick for each of your spells, saved per character. Casts, ticks and crits are counted by DotColors; damage comes from the game's built-in damage meter after each fight, because damage amounts can't be read during combat.
 
 ### Commands
 
@@ -65,6 +66,7 @@ The options window has four pages:
 | `/dc blizz` | Toggle hiding Blizzard's damage numbers (`/dc blizz status` shows details) |
 | `/dc minimap` | Show or hide the minimap button |
 | `/dc debug` | Write each hit and its detected spell to chat |
+| `/dc meter` | Show what the game's damage meter reports for the last fight |
 | `/dc reset` | Reset all settings |
 | `/dc help` | List all commands |
 

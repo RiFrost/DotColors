@@ -80,6 +80,10 @@ function commands.debug()
   ns.print(string.format(L["Debug output in chat: %s"], ns.onOff(ns.db.debug)))
 end
 
+function commands.meter()
+  ns.printDamageMeter()
+end
+
 function commands.reset()
   ns.resetSettings()
   ns.placeAnchor()
@@ -102,6 +106,7 @@ function commands.help()
     L["/dc blizz - hide Blizzard numbers (/dc blizz status: details)"],
     L["/dc minimap - minimap button"],
     L["/dc debug - write each hit to chat"],
+    L["/dc meter - what the damage meter reports for the last fight"],
     L["/dc reset - reset all settings"],
   }) do
     print("  " .. line)
