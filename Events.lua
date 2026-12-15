@@ -5,6 +5,7 @@ local ADDON, ns = ...
 local L = ns.L
 
 local FORGET_CHECK_INTERVAL = 15  -- seconds between clean-ups of old enemies
+local DAMAGE_READ_DELAY = 1       -- seconds after combat until the damage meter has closed the fight
 
 local events = CreateFrame("Frame")
 local handlers = {}
@@ -12,6 +13,7 @@ local handlers = {}
 function handlers.ADDON_LOADED(name)
   if name ~= ADDON then return end
   ns.loadSettings()
+  ns.loadStats()
   ns.placeAnchor()
   events:RegisterEvent("PLAYER_LOGIN")
   events:RegisterEvent("UNIT_COMBAT")
@@ -21,6 +23,8 @@ function handlers.ADDON_LOADED(name)
   events:RegisterEvent("GROUP_ROSTER_UPDATE")
   events:RegisterEvent("PLAYER_ENTERING_WORLD")
   events:RegisterEvent("PLAYER_REGEN_ENABLED")
+  -- Only clients with the built-in damage meter know this event.
+  pcall(events.RegisterEvent, events, "DAMAGE_METER_COMBAT_SESSION_UPDATED")
 end
 
 -- Joining or leaving a group or an instance can switch the group mode,
@@ -28,10 +32,20 @@ end
 function handlers.GROUP_ROSTER_UPDATE()
   ns.applyBlizzardNumbers()
 end
-handlers.PLAYER_ENTERING_WORLD = handlers.GROUP_ROSTER_UPDATE
+
+function handlers.PLAYER_ENTERING_WORLD()
+  ns.applyBlizzardNumbers()
+  -- The damage meter is filled once the world is loaded.
+  C_Timer.After(0, ns.takeDamageMeterBaseline)
+end
 
 function handlers.PLAYER_REGEN_ENABLED()
   ns.applyBlizzardNumbersAfterCombat()
+  C_Timer.After(DAMAGE_READ_DELAY, ns.collectDamage)
+end
+
+function handlers.DAMAGE_METER_COMBAT_SESSION_UPDATED()
+  ns.collectDamage()
 end
 
 function handlers.PLAYER_LOGIN()
@@ -43,15 +57,19 @@ function handlers.PLAYER_LOGIN()
 end
 
 function handlers.UNIT_SPELLCAST_SUCCEEDED(unit, _, spellID)
+  local kind
   if unit == "player" then
-    ns.onPlayerCast(spellID)
+    kind = ns.onPlayerCast(spellID)
   elseif unit == "pet" then
-    ns.onPetCast(spellID)
+    kind = ns.onPetCast(spellID)
   end
+  if kind then ns.countCast(kind) end
 end
 
 function handlers.UNIT_SPELLCAST_CHANNEL_START(unit, _, spellID)
-  if unit == "player" then ns.onChannelStart(spellID) end
+  if unit ~= "player" then return end
+  local kind = ns.onChannelStart(spellID)
+  if kind then ns.countCast(kind) end
 end
 
 function handlers.UNIT_SPELLCAST_CHANNEL_STOP(unit)
@@ -79,12 +97,14 @@ function handlers.UNIT_COMBAT(unit, action, flag, amount, school)
   local isCrit = not ns.isSecret(flag) and flag == "CRITICAL"
 
   local now = GetTime()
-  local kind, icon, offBy = ns.classifyHit(key, school, now)
+  local kind, icon, offBy, isDirectHit = ns.classifyHit(key, school, now)
   ns.debug(string.format(L["%s | school %s | %s"], unit, tostring(school), ns.KIND_BY_KEY[kind].label)
     .. (offBy and string.format(L[" (off by %.2fs)"], offBy) or ""))
 
-  if not ns.db.shown[kind] then return end
   local isOwn = ns.KIND_BY_KEY[kind].own
+  if isOwn then ns.countHit(kind, isCrit, isDirectHit) end  -- counted even while its numbers are hidden
+
+  if not ns.db.shown[kind] then return end
   -- In a group, anything not matched to the player's own casts may be someone else's.
   if ns.isGroupMode() and not isOwn then return end
   -- Out of combat, the player isn't hitting anything, so the hit is someone else's.

@@ -139,3 +139,34 @@ L["/dc minimap - minimap button"] = "/dc minimap - Button an der Minikarte"
 L["All settings are in DotColors' own window (also: /dc)."] =
   "Alle Einstellungen sind im eigenen Fenster von DotColors (auch: /dc)."
 L["Open DotColors options"] = "DotColors-Optionen öffnen"
+
+-- Statistics
+L["Statistics"] = "Statistik"
+L["Statistics per spell"] = "Statistik pro Zauber"
+L["Casts"] = "Casts"
+L["Hits"] = "Treffer"
+L["Crits"] = "Krits"
+L["Damage"] = "Schaden"
+L["Per hit"] = "Ø Treffer"
+L["Share"] = "Anteil"
+L["Ticks used"] = "Ticks genutzt"
+L["How often you cast the spell."] = "Wie oft du den Zauber gewirkt hast."
+L["Hits DotColors matched to the spell: DoT ticks, Immolate's initial damage, channel ticks and pet attacks. Only hits on your target and on enemies with a visible nameplate are seen."] =
+  "Treffer, die DotColors dem Zauber zugeordnet hat: DoT-Ticks, der Direktschaden von Feuerbrand, Ticks von Kanälen und Angriffe des Begleiters. Gesehen werden nur Treffer auf dein Ziel und auf Gegner mit sichtbarer Nameplate."
+L["Share of the hits that were critical."] = "Anteil der Treffer, die kritisch waren."
+L["Total damage from the game's damage meter, added after each fight."] =
+  "Gesamtschaden aus dem Schadensmesser des Spiels, nach jedem Kampf ergänzt."
+L["Average damage per hit: damage divided by hits."] = "Durchschnittlicher Schaden pro Treffer: Schaden geteilt durch Treffer."
+L["Part of all your damage that came from this spell, your pet's damage included."] =
+  "Welcher Teil deines gesamten Schadens von diesem Zauber kam, Schaden deines Begleiters eingeschlossen."
+L["Ticks that arrived, out of all the ticks your casts could have made. Below 100%: the enemy died first or you recast the DoT early. While Wrack speeds up the ticks it can go above 100%."] =
+  "Angekommene Ticks im Verhältnis zu allen Ticks, die deine Casts hätten machen können. Unter 100 %: Der Gegner starb vorher oder du hast den DoT zu früh neu gesetzt. Wenn Wrack die Ticks beschleunigt, sind über 100 % möglich."
+L["Hover over a column heading for an explanation."] = "Fahre mit der Maus über eine Spaltenüberschrift, um eine Erklärung zu sehen."
+L["Reset statistics"] = "Statistik zurücksetzen"
+L["Reset the statistics of this character?"] = "Die Statistik dieses Charakters zurücksetzen?"
+L["Counted on this character since %s. Damage comes from the game's damage meter and is added after each fight."] =
+  "Auf diesem Charakter gezählt seit %s. Der Schaden kommt aus dem Schadensmesser des Spiels und wird nach jedem Kampf ergänzt."
+L["The damage meter is not available."] = "Der Schadensmesser des Spiels ist nicht verfügbar."
+L["Damage meter: %d fights held, latest %s"] = "Schadensmesser: %d Kämpfe gespeichert, letzter %s"
+L["/dc meter - what the damage meter reports for the last fight"] =
+  "/dc meter - was der Schadensmesser zum letzten Kampf meldet"

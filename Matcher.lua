@@ -53,6 +53,7 @@ end
 
 --- Remembers a cast by the player on the current target.
 --- A DoT cast restarts that DoT's tick rhythm (confirmed in game logs).
+--- Returns the DoT's hit type if the cast was one of the DoTs.
 function ns.onPlayerCast(spellID)
   local name = ns.spellName(spellID)
   local key = name and ns.enemyKey("target")
@@ -71,9 +72,11 @@ function ns.onPlayerCast(spellID)
   else
     state.directCast = { time = now, icon = spellIcon(spellID) }
   end
+  return dotKind
 end
 
 --- Remembers a cast by the player's pet, so its hit can be matched.
+--- Returns the pet spell's hit type if it is one DotColors knows.
 function ns.onPetCast(spellID)
   local name = ns.spellName(spellID)
   local kind = name and ns.PET_HIT_BY_SPELL_NAME[name]
@@ -81,6 +84,7 @@ function ns.onPetCast(spellID)
   local key = ns.enemyKey("pettarget") or ns.enemyKey("target")
   if not key then return end
   enemyState(key).petCast = { time = GetTime(), kind = kind, icon = spellIcon(spellID) }
+  return kind
 end
 
 --- True while Wrack is channeled on this enemy.
@@ -103,12 +107,14 @@ local function rescaleWrackedDots(key, factor)
 end
 
 --- Starts treating Shadow hits on the target as the channeled spell.
+--- Returns the channel's hit type if it is one DotColors knows.
 function ns.onChannelStart(spellID)
   local name = ns.spellName(spellID)
   local kind = name and ns.CHANNELED_SPELL_NAMES[name]
   if not kind then return end
   channel = { enemy = ns.enemyKey("target"), kind = kind, icon = spellIcon(spellID) }
   if kind == "wrack" then rescaleWrackedDots(channel.enemy, 1 / WRACK_SPEEDUP) end
+  return kind
 end
 
 --- Stops the channel; DoTs sped up by Wrack return to their normal rhythm.
@@ -170,7 +176,7 @@ local function matchDotTick(key, state, school, now)
     dot.lastTick = now  -- re-align to the real tick so small delays don't add up
   end
   dot.awaitingDirectHit = false
-  return bestKind, dot.icon, bestError
+  return bestKind, dot.icon, bestError, isDirectHit
 end
 
 --- True if the player cast a direct spell at this enemy so recently that
@@ -182,14 +188,16 @@ end
 
 --- Classifies one hit on an enemy.
 --- Returns the hit type (a key of ns.KIND_BY_KEY), an icon or nil,
---- and how far off the expected time it was (nil when unknown).
+--- how far off the expected time it was (nil when unknown), and true
+--- if it was a DoT's direct hit right after the cast instead of a tick.
 function ns.classifyHit(key, school, now)
   local state = enemies[key]
   if state then
     local kind, icon, err = matchPetHit(state, school, now)
     if kind then return kind, icon, err end
-    kind, icon, err = matchDotTick(key, state, school, now)
-    if kind then return kind, icon, err end
+    local isDirectHit
+    kind, icon, err, isDirectHit = matchDotTick(key, state, school, now)
+    if kind then return kind, icon, err, isDirectHit end
   end
 
   if channel and channel.enemy == key and school == ns.SCHOOL.SHADOW then

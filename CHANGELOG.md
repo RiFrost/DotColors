@@ -2,6 +2,17 @@
 
 All notable changes to DotColors are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+
+- Statistics page: casts, hits, crit rate, total damage, damage per hit, share of all your damage and, for DoTs, "ticks used" (how many of the possible ticks arrived before the enemy died or the DoT was recast) for each of your spells, saved per character, with a reset button. Damage comes from the game's built-in damage meter and is added after each fight.
+- `/dc meter` shows what the damage meter reports for the last fight
+
+### Changed
+
+- The options window is a bit wider to fit the statistics table
+
 ## 1.3.1 (2026-12-03)
 
 ### Fixed

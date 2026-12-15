@@ -8,6 +8,7 @@
 ## X-Website: https://github.com/RiFrost/DotColors
 ## X-Curse-Project-ID: 1827081
 ## SavedVariables: DotColorsDB
+## SavedVariablesPerCharacter: DotColorsStats
 ## IconTexture: Interface\AddOns\DotColors\Media\Icon
 ## AddonCompartmentFunc: DotColors_OnAddonCompartmentClick
 
@@ -15,6 +16,7 @@ Locale.lua
 Core.lua
 Spells.lua
 Matcher.lua
+Stats.lua
 Display.lua
 Widgets.lua
 Options.lua
